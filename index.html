@@ -1,0 +1,3774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学程 - 学习与生活日常管理</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #faf9f7;
+            --bg-secondary: #f5f4f2;
+            --bg-card: #ffffff;
+            --text-primary: #2d2d2d;
+            --text-secondary: #5a5a5a;
+            --text-muted: #8a8a8a;
+            --accent-blue: #4a6fa5;
+            --accent-green: #5a9a6e;
+            --accent-orange: #c4883c;
+            --accent-red: #b85450;
+            --accent-purple: #7d6b91;
+            --border-light: #e8e6e3;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', -apple-system, sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* 成就激励区域 */
+        .achievement-boost {
+            background: linear-gradient(135deg, #fff9e8, #fff4d0);
+            border: 2px solid #f0d080;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .achievement-boost.show {
+            display: block;
+            animation: achievementPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .achievement-boost-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .achievement-boost-text {
+            font-size: 15px;
+            color: var(--accent-orange);
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        @keyframes achievementPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 数据入口折叠面板 */
+        .entry-section {
+            margin-top: 48px;
+            border-top: 1px dashed var(--border-light);
+            padding-top: 32px;
+        }
+
+        .entry-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            margin: 0 auto 28px;
+            width: fit-content;
+        }
+
+        .entry-toggle:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .entry-toggle-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .entry-toggle.open .entry-toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .entry-content {
+            display: none;
+        }
+
+        .entry-content.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* 导航栏 */
+        .nav {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-light);
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .nav-brand {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .nav-brand::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-link {
+            padding: 8px 20px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        /* 主容器 */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* 页面标题 */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* 卡片 */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            transition: var(--transition);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3d5f8f;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-light);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        /* 列表 */
+        .list {
+            margin-top: 20px;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+            transition: var(--transition);
+        }
+
+        .list-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .list-item-content {
+            flex: 1;
+        }
+
+        .list-item-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .list-item-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* 标签 */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-study { background: #e8f4f0; color: var(--accent-green); }
+        .tag-work { background: #e8f0f4; color: var(--accent-blue); }
+        .tag-life { background: #fef4e8; color: var(--accent-orange); }
+        .tag-other { background: #f4e8f4; color: var(--accent-purple); }
+
+        .tag-high { background: #fde8e8; color: var(--accent-red); }
+        .tag-medium { background: #fef4e8; color: var(--accent-orange); }
+        .tag-low { background: #e8f4f0; color: var(--accent-green); }
+
+        .tag-easy { background: #e8f4f0; color: var(--accent-green); }
+        .tag-normal { background: #e8f0f4; color: var(--accent-blue); }
+        .tag-hard { background: #fde8e8; color: var(--accent-red); }
+
+        .tag-completed {
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        /* 复选框 */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-light);
+            border-radius: 4px;
+            cursor: pointer;
+            accent-color: var(--accent-green);
+        }
+
+        /* 页面布局 */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .entry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 32px;
+        }
+
+        /* Agent卡片 */
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .agent-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .agent-dispatcher .agent-avatar { background: linear-gradient(135deg, #e8f4f0, #d0e8dc); }
+        .agent-companion .agent-avatar { background: linear-gradient(135deg, #fef4e8, #fce8d0); }
+        .agent-reviewer .agent-avatar { background: linear-gradient(135deg, #f4e8f4, #e8d8ec); }
+
+        .agent-info h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .agent-info p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .agents-grid {
+            display: grid;
+            gap: 28px;
+        }
+
+        /* 时间显示 */
+        .date-display {
+            text-align: center;
+            padding: 28px;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            border-radius: var(--radius-lg);
+            margin-bottom: 32px;
+            border: 1px solid var(--border-light);
+        }
+
+        .current-date {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .greeting {
+            font-size: 18px;
+            color: var(--accent-blue);
+            font-weight: 500;
+        }
+
+        /* 调度员特有 */
+        .dispatcher-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .dispatcher-controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .time-range-select {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* 待办提醒徽章 */
+        .dispatcher-badge {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #fde8e8, #fce0e0);
+            border: 1px solid #f0b0b0;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--accent-red);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            animation: pulse 2s infinite;
+        }
+
+        .dispatcher-badge.show {
+            display: flex;
+        }
+
+        .dispatcher-badge:hover {
+            background: #fce0e0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* 夜间提醒 */
+        .night-reminder {
+            display: none;
+            background: linear-gradient(135deg, #f0f4f8, #e8f0f8);
+            border: 1px solid #c0d0e0;
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--accent-blue);
+            line-height: 1.6;
+        }
+
+        .night-reminder.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .night-reminder-icon {
+            margin-right: 8px;
+        }
+
+        .task-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .task-card.hard {
+            border-left-color: var(--accent-red);
+        }
+
+        .task-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .task-card-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .task-card-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .subtasks {
+            margin-top: 12px;
+            padding-left: 16px;
+            border-left: 2px dashed var(--border-light);
+        }
+
+        .subtask {
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 6px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .subtask::before {
+            content: '→';
+            color: var(--accent-blue);
+        }
+
+        .action-suggestion {
+            background: linear-gradient(135deg, #e8f4f0, #f0f8f4);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-top: 20px;
+            border: 1px solid #d0e8dc;
+        }
+
+        .action-suggestion h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-green);
+            margin-bottom: 8px;
+        }
+
+        .action-suggestion p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* 陪伴者特有 */
+        .companion-quote {
+            background: linear-gradient(135deg, #fef9f0, #fef4e8);
+            border-radius: var(--radius-md);
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            border-left: 4px solid var(--accent-orange);
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-style: italic;
+        }
+
+        .emotion-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .emotion-btn {
+            padding: 14px 10px;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-light);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .emotion-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .emotion-btn.stuck { border-color: #e8b4b4; }
+        .emotion-btn.stuck:hover, .emotion-btn.stuck.active { background: #fde8e8; }
+        .emotion-btn.flat { border-color: #d0d0d0; }
+        .emotion-btn.flat:hover, .emotion-btn.flat.active { background: var(--bg-secondary); }
+        .emotion-btn.stable { border-color: #b4d4b4; }
+        .emotion-btn.stable:hover, .emotion-btn.stable.active { background: #e8f4e8; }
+        .emotion-btn.motivated { border-color: #b4c4e8; }
+        .emotion-btn.motivated:hover, .emotion-btn.motivated.active { background: #e8f0f8; }
+        .emotion-btn.frustrated { border-color: #e8c4b4; }
+        .emotion-btn.frustrated:hover, .emotion-btn.frustrated.active { background: #fef0e8; }
+        .emotion-btn.tired { border-color: #c4b8d4; }
+        .emotion-btn.tired:hover, .emotion-btn.tired.active { background: #f0ecf8; }
+
+        .emotion-btn-icon {
+            font-size: 26px;
+            margin-bottom: 4px;
+        }
+
+        .emotion-btn-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 情绪确认弹窗 */
+        .emotion-confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .emotion-confirm-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .emotion-confirm-popup {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .emotion-confirm-overlay.show .emotion-confirm-popup {
+            transform: scale(1);
+        }
+
+        .emotion-confirm-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .emotion-confirm-text {
+            font-size: 16px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .emotion-confirm-hint {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .emotion-confirm-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .emotion-confirm-buttons .btn {
+            flex: 1;
+            padding: 10px 16px;
+            font-size: 14px;
+        }
+
+        .btn-cancel {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-cancel:hover {
+            background: var(--border-light);
+        }
+
+        .emotion-response {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .emotion-response.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .celebration {
+            background: linear-gradient(135deg, #fff9e8, #fff4d0);
+            border: 2px solid #f0d080;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .celebration.show {
+            display: block;
+            animation: celebrate 0.5s ease;
+        }
+
+        .celebration-text {
+            font-size: 16px;
+            color: var(--accent-orange);
+            font-weight: 500;
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .chat-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .chat-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .chat-window {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            height: 180px;
+            overflow-y: auto;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .chat-message {
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .chat-message.user {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .chat-message.bot {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+
+        .chat-message-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .chat-message.user .chat-message-header {
+            justify-content: flex-end;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+        }
+
+        /* 复盘官特有 */
+        .reviewer-controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .stat-card.green .stat-value { color: var(--accent-green); }
+        .stat-card.orange .stat-value { color: var(--accent-orange); }
+        .stat-card.purple .stat-value { color: var(--accent-purple); }
+
+        .emotion-trend {
+            margin-bottom: 24px;
+        }
+
+        .emotion-trend-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .emotion-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .emotion-bar-label {
+            width: 80px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .emotion-bar-track {
+            flex: 1;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0 12px;
+        }
+
+        .emotion-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .emotion-bar-value {
+            width: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .chart-container {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .advice-card {
+            background: linear-gradient(135deg, #f0f4f8, #e8f0f8);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .advice-card h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+        }
+
+        .advice-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 15px;
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .nav-inner {
+                padding: 0;
+            }
+
+            .nav-brand span {
+                display: none;
+            }
+
+            .nav-link {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+
+            .entry-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .emotion-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .main-container {
+                padding: 20px 16px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .current-date {
+                font-size: 24px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .agent-avatar {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+            }
+
+            .agent-info h3 {
+                font-size: 18px;
+            }
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ============================================
+           Agent协作联动样式
+        ============================================ */
+
+        /* 复盘官建议提交区域 */
+        .reviewer-suggestion {
+            display: none;
+            background: linear-gradient(135deg, #f0f8f0, #e8f4e8);
+            border: 1px solid #b0d8b0;
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-top: 20px;
+        }
+
+        .reviewer-suggestion.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .reviewer-suggestion-header {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-green);
+            margin-bottom: 8px;
+        }
+
+        .reviewer-suggestion-content {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .reviewer-suggestion-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .reviewer-suggestion-actions .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .reviewer-suggestion-type {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--accent-green);
+            color: white;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 6px;
+        }
+
+        /* 调度员优先级偏好标签 */
+        .dispatcher-preference {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: linear-gradient(135deg, #e8f4f0, #d8ede4);
+            border: 1px solid #b0d8c8;
+            border-radius: 16px;
+            font-size: 12px;
+            color: var(--accent-green);
+            margin-left: 12px;
+        }
+
+        .dispatcher-preference.show {
+            display: inline-flex;
+        }
+
+        .dispatcher-preference-clear {
+            background: none;
+            border: none;
+            color: var(--accent-green);
+            cursor: pointer;
+            padding: 0;
+            margin-left: 4px;
+            font-size: 14px;
+            line-height: 1;
+            opacity: 0.7;
+        }
+
+        .dispatcher-preference-clear:hover {
+            opacity: 1;
+        }
+
+        /* 调度员细粒度拆解高亮 */
+        .task-card.highlight {
+            animation: taskHighlight 2s ease;
+            border: 2px solid var(--accent-orange);
+        }
+
+        @keyframes taskHighlight {
+            0% { background: rgba(196, 136, 60, 0.2); }
+            50% { background: rgba(196, 136, 60, 0.3); }
+            100% { background: var(--bg-primary); }
+        }
+
+        /* 陪伴者特殊提议 */
+        .companion-stuck-proposal {
+            display: none;
+            background: linear-gradient(135deg, #fef9f0, #fef4e8);
+            border: 1px solid #f0d0a0;
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .companion-stuck-proposal.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .companion-stuck-proposal-icon {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .companion-stuck-proposal-text {
+            font-size: 14px;
+            color: var(--accent-orange);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .companion-stuck-proposal-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* 细粒度拆解样式 */
+        .micro-steps {
+            margin-top: 8px;
+            padding-left: 16px;
+            border-left: 2px solid var(--accent-orange);
+        }
+
+        .micro-step {
+            font-size: 13px;
+            color: var(--accent-orange);
+            padding: 4px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .micro-step::before {
+            content: '🔶';
+            font-size: 11px;
+        }
+
+        .micro-step-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+
+        /* ============================================
+           第五轮：可交互拆解步骤清单样式
+        ============================================ */
+
+        /* 任务卡片折叠/展开 */
+        .task-card-collapsible {
+            cursor: pointer;
+        }
+
+        .task-card-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .task-expand-icon {
+            transition: transform 0.3s ease;
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 4px;
+        }
+
+        .task-expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        .task-card.collapsed .subtasks-container,
+        .task-card.collapsed .micro-steps {
+            display: none;
+        }
+
+        .task-card.completed-card {
+            opacity: 0.6;
+            border-left-color: var(--accent-green) !important;
+        }
+
+        .task-card.completed-card .task-card-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* 进度条 */
+        .task-progress {
+            margin-top: 12px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .task-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .task-progress-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* 可交互清单步骤 */
+        .subtask-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-light);
+            transition: var(--transition);
+        }
+
+        .subtask-item:last-child {
+            border-bottom: none;
+        }
+
+        .subtask-checkbox {
+            width: 18px;
+            height: 18px;
+            min-width: 18px;
+            border: 2px solid var(--border-light);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            margin-top: 2px;
+            accent-color: var(--accent-green);
+        }
+
+        .subtask-checkbox:hover {
+            border-color: var(--accent-green);
+        }
+
+        .subtask-checkbox.checked {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .subtask-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .subtask-text {
+            flex: 1;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            transition: var(--transition);
+        }
+
+        .subtask-item.completed .subtask-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .subtask-item.completed {
+            background: rgba(90, 154, 110, 0.05);
+            margin: 0 -12px;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        /* 小步骤即时鼓励语 */
+        .micro-step-boost {
+            display: none;
+            background: linear-gradient(135deg, #f0f8f0, #e8f8e8);
+            border: 1px solid #b0d8b0;
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--accent-green);
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .micro-step-boost.show {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 待办入口醒目按钮 */
+        .quick-add-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--accent-orange), #d49a40);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(196, 136, 60, 0.3);
+        }
+
+        .quick-add-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(196, 136, 60, 0.4);
+        }
+
+        .quick-add-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 导航栏待办入口 */
+        .nav-quick-add {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <span>学程</span>
+            </div>
+            <div class="nav-quick-add">
+                <button class="quick-add-btn" id="nav-quick-add-btn">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    添加待办
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-container">
+        <!-- 团队协作主页 - 首屏 -->
+        <div class="page active" id="page-home">
+            <div class="date-display">
+                <div class="current-date" id="current-date"></div>
+                <div class="greeting" id="greeting"></div>
+            </div>
+
+            <div class="agents-grid">
+                <!-- 调度员 -->
+                <div class="card agent-dispatcher">
+                    <div class="dispatcher-header">
+                        <div class="agent-header">
+                            <div class="agent-avatar">📋</div>
+                            <div class="agent-info">
+                                <h3>调度员</h3>
+                                <p>智能规划你的时间，拆解复杂任务</p>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="dispatcher-preference" id="dispatcher-preference">
+                                <span id="preference-type-text"></span>
+                                <button class="dispatcher-preference-clear" id="clear-preference" title="清除复盘建议">✕</button>
+                            </span>
+                            <div class="dispatcher-badge" id="dispatcher-badge"></div>
+                        </div>
+                    </div>
+                    <div class="dispatcher-controls">
+                        <select class="form-select time-range-select" id="dispatcher-range">
+                            <option value="today">今日任务</option>
+                            <option value="week">本周任务</option>
+                            <option value="halfMonth">半月任务</option>
+                            <option value="month">本月任务</option>
+                            <option value="halfYear">半年任务</option>
+                            <option value="year">年度任务</option>
+                        </select>
+                    </div>
+                    <div id="dispatcher-tasks"></div>
+                    <div class="night-reminder" id="night-reminder"></div>
+                </div>
+
+                <!-- 陪伴者 -->
+                <div class="card agent-companion">
+                    <div class="agent-header">
+                        <div class="agent-avatar">🌸</div>
+                        <div class="agent-info">
+                            <h3>陪伴者</h3>
+                            <p>记录你的情绪，提供温暖的陪伴</p>
+                        </div>
+                    </div>
+                    <div class="companion-quote" id="companion-quote"></div>
+                    <div class="celebration" id="celebration">
+                        <div class="celebration-text" id="celebration-text"></div>
+                    </div>
+                    <div class="achievement-boost" id="achievement-boost">
+                        <div class="achievement-boost-icon" id="achievement-icon">🏆</div>
+                        <div class="achievement-boost-text" id="achievement-text"></div>
+                    </div>
+                    <div class="companion-stuck-proposal" id="companion-stuck-proposal">
+                        <div class="companion-stuck-proposal-text">
+                            <span class="companion-stuck-proposal-icon">💡</span>
+                            <span id="stuck-proposal-text"></span>
+                        </div>
+                        <div class="companion-stuck-proposal-actions">
+                            <button class="btn btn-primary btn-sm" id="ask-dispatcher-btn">让调度员帮我</button>
+                        </div>
+                    </div>
+                    <div class="emotion-response" id="emotion-response"></div>
+                    <div class="emotion-buttons">
+                        <button class="emotion-btn stuck" data-emotion="stuck" data-icon="😫" data-name="卡住了">
+                            <div class="emotion-btn-icon">😫</div>
+                            <div class="emotion-btn-text">卡住了</div>
+                        </button>
+                        <button class="emotion-btn frustrated" data-emotion="frustrated" data-icon="😤" data-name="烦躁">
+                            <div class="emotion-btn-icon">😤</div>
+                            <div class="emotion-btn-text">烦躁</div>
+                        </button>
+                        <button class="emotion-btn flat" data-emotion="flat" data-icon="😐" data-name="平淡">
+                            <div class="emotion-btn-icon">😐</div>
+                            <div class="emotion-btn-text">平淡</div>
+                        </button>
+                        <button class="emotion-btn tired" data-emotion="tired" data-icon="😴" data-name="疲惫">
+                            <div class="emotion-btn-icon">😴</div>
+                            <div class="emotion-btn-text">疲惫</div>
+                        </button>
+                        <button class="emotion-btn stable" data-emotion="stable" data-icon="😌" data-name="稳定">
+                            <div class="emotion-btn-icon">😌</div>
+                            <div class="emotion-btn-text">稳定</div>
+                        </button>
+                        <button class="emotion-btn motivated" data-emotion="motivated" data-icon="💪" data-name="有干劲">
+                            <div class="emotion-btn-icon">💪</div>
+                            <div class="emotion-btn-text">有干劲</div>
+                        </button>
+                    </div>
+                    <!-- 情绪确认弹窗 -->
+                    <div class="emotion-confirm-overlay" id="emotion-confirm-overlay">
+                        <div class="emotion-confirm-popup">
+                            <div class="emotion-confirm-icon" id="emotion-confirm-icon">😫</div>
+                            <div class="emotion-confirm-text" id="emotion-confirm-text">确认此刻的心情是『卡住了』吗？</div>
+                            <div class="emotion-confirm-hint">点击确定后将记录本次情绪</div>
+                            <div class="emotion-confirm-buttons">
+                                <button class="btn btn-cancel" id="emotion-cancel-btn">取消</button>
+                                <button class="btn btn-primary" id="emotion-confirm-btn">确定</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-section">
+                        <div class="chat-title">和陪伴者聊聊</div>
+                        <div class="chat-window" id="chat-messages"></div>
+                        <div class="chat-input-wrapper">
+                            <input type="text" class="chat-input" id="chat-input" placeholder="输入你想说的话...">
+                            <button class="btn btn-secondary btn-sm" id="chat-send">发送</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 复盘官 -->
+                <div class="card agent-reviewer">
+                    <div class="agent-header">
+                        <div class="agent-avatar">🔍</div>
+                        <div class="agent-info">
+                            <h3>复盘官</h3>
+                            <p>分析你的数据，发现成长规律</p>
+                        </div>
+                    </div>
+                    <div class="reviewer-controls">
+                        <select class="form-select" id="reviewer-range">
+                            <option value="3">近三天</option>
+                            <option value="7">近一周</option>
+                            <option value="14">近两周</option>
+                            <option value="30">近一月</option>
+                        </select>
+                        <button class="btn btn-secondary" id="refresh-review">刷新分析</button>
+                    </div>
+                    <div class="stats-grid" id="review-stats"></div>
+                    <div class="emotion-trend" id="emotion-trend">
+                        <div class="emotion-trend-title">情绪变化趋势</div>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-title">时间花费分布</div>
+                        <canvas id="time-chart" height="200"></canvas>
+                    </div>
+                    <div class="advice-card" id="advice-card">
+                        <h4>📌 行动建议</h4>
+                        <p id="advice-text"></p>
+                    </div>
+                    <div class="reviewer-suggestion" id="reviewer-suggestion">
+                        <div class="reviewer-suggestion-header">📤 复盘官建议</div>
+                        <div class="reviewer-suggestion-content" id="reviewer-suggestion-content"></div>
+                        <div class="reviewer-suggestion-actions">
+                            <button class="btn btn-success btn-sm" id="adopt-suggestion-btn">采纳</button>
+                            <span style="font-size:12px;color:var(--text-muted)">将此优先级偏好同步到调度员</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据入口折叠区域 -->
+            <div class="entry-section">
+                <button class="entry-toggle" id="entry-toggle">
+                    <span>📝 添加课表与待办</span>
+                    <span class="entry-toggle-icon">▼</span>
+                </button>
+                <div class="entry-content" id="entry-content">
+                    <div class="page-header">
+                        <h1 class="page-title">数据入口</h1>
+                        <p class="page-subtitle">管理你的课表与待办事项</p>
+                    </div>
+                    <div class="entry-grid">
+                        <!-- 课表导入 -->
+                        <div class="card">
+                            <div class="card-title">
+                                <div class="card-title-icon" style="background: #e8f0f4; color: var(--accent-blue);">
+                                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+                                </div>
+                                课表导入
+                            </div>
+                            <form id="course-form">
+                                <div class="form-group">
+                                    <label class="form-label">课程名称</label>
+                                    <input type="text" class="form-input" id="course-name" placeholder="如：高等数学" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">星期</label>
+                                        <select class="form-select" id="course-day" required>
+                                            <option value="">选择星期</option>
+                                            <option value="1">周一</option>
+                                            <option value="2">周二</option>
+                                            <option value="3">周三</option>
+                                            <option value="4">周四</option>
+                                            <option value="5">周五</option>
+                                            <option value="6">周六</option>
+                                            <option value="7">周日</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">开始时间</label>
+                                        <input type="time" class="form-input" id="course-start" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">结束时间</label>
+                                        <input type="time" class="form-input" id="course-end" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                                    添加课程
+                                </button>
+                            </form>
+                            <div class="list" id="course-list"></div>
+                        </div>
+
+                        <!-- 待办事项 -->
+                        <div class="card">
+                            <div class="card-title">
+                                <div class="card-title-icon" style="background: #fef4e8; color: var(--accent-orange);">
+                                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM17.99 9l-1.41-1.42-6.59 6.59-2.58-2.57-1.42 1.41 4 3.99z"/></svg>
+                                </div>
+                                待办事项
+                            </div>
+                            <form id="task-form">
+                                <div class="form-group">
+                                    <label class="form-label">任务名称</label>
+                                    <input type="text" class="form-input" id="task-name" placeholder="如：完成第三章习题" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">任务类型</label>
+                                        <select class="form-select" id="task-type" required>
+                                            <option value="">选择类型</option>
+                                            <option value="study">学习</option>
+                                            <option value="work">工作</option>
+                                            <option value="life">生活</option>
+                                            <option value="other">其他</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">预估耗时（小时）</label>
+                                        <input type="number" class="form-input" id="task-hours" min="0.5" step="0.5" value="1" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">截止日期</label>
+                                        <input type="date" class="form-input" id="task-deadline" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">重要性</label>
+                                        <select class="form-select" id="task-importance" required>
+                                            <option value="">选择重要性</option>
+                                            <option value="high">高</option>
+                                            <option value="medium">中</option>
+                                            <option value="low">低</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">难度</label>
+                                        <select class="form-select" id="task-difficulty" required>
+                                            <option value="">选择难度</option>
+                                            <option value="easy">简单</option>
+                                            <option value="normal">中等</option>
+                                            <option value="hard">困难</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                                    添加任务
+                                </button>
+                            </form>
+                            <div class="list" id="task-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    // ============================================
+    // 文本库 - 所有引言、回应、建议等都集中管理
+    // ============================================
+    const TextLibrary = {
+        // 积极引言库
+        quotes: [
+            "生活不是等待风暴过去，而是学会在雨中起舞。",
+            "每一个不曾起舞的日子，都是对生命的辜负。",
+            "路虽远，行则将至；事虽难，做则必成。",
+            "你今天的努力，是幸运的伏笔；当下的付出，是明日的花开。",
+            "慢慢来，比较快。真正的进步，从来都不是焦虑的自我怀疑。",
+            "人生没有白走的路，每一步都算数。",
+            "愿你历尽千帆，归来仍是少年。",
+            "把每一个平凡的日子，过成诗一样的生活。",
+            "不是因为看到希望才坚持，而是坚持了才会看到希望。",
+            "温柔地对待世界，世界也会温柔地对待你。",
+            "今天udos的每一分努力，都是在为明天铺路。",
+            "生活明朗，万物可爱；人间值得，未来可期。",
+            "做自己的太阳，无需凭借谁的光。",
+            "心有猛虎，细嗅蔷薇。",
+            "让花成花，让树成树，让自己成为自己。",
+            "所有的好运，都藏在善良里。",
+            "今天又是元气满满的一天呢。",
+            "相信自己，你比你想象的更强大。"
+        ],
+
+        // 情绪回应库
+        emotionResponses: {
+            stuck: [
+                "我理解你现在的感受。卡住的感觉确实让人沮丧，但这也是突破前的常态。试着深呼吸，也许答案就在下一个转角。",
+                "每个人都会有这样的时刻。你不是一个人，我们可以一起慢慢找到突破口。",
+                "停下来休息一下也没关系。给自己一点时间，然后我们再出发。",
+                "卡住了往往意味着你在思考，这是很好的信号。换个角度，也许就能看到新的可能。",
+                "别着急，让我陪着你。有时候慢一点，反而走得更远。",
+                "我在这里。你愿意和我聊聊是什么让你感到困扰吗？"
+            ],
+            flat: [
+                "平平淡淡也是真。今天没有大起大落，说明一切都在稳稳地运转着。",
+                "好的状态就是稳定。保持这个节奏，稳步前进吧。",
+                "平静的日子里，藏着最简单的幸福。珍惜当下的每一刻。",
+                "没有什么特别的事情发生，也是一种幸运呀。",
+                "日复一日的坚持，终会汇聚成改变的力量。",
+                "稳扎稳打，这就是最好的进步方式。"
+            ],
+            stable: [
+                "太好了！稳定的状态是最棒的，说明你找到了自己的节奏。继续保持！",
+                "你今天的状态看起来很棒！这份稳定感来之不易，为你感到高兴。",
+                "稳中求进，这就是智慧。继续保持，你会发现更多美好。",
+                "你的内心一定很平静吧。这种感觉，值得被记住。",
+                "很欣慰看到你这么稳定。世界再喧嚣，你依然从容。",
+                "保持这份状态，你正在成为更好的自己。"
+            ],
+            motivated: [
+                "太棒了！这份能量可以感染身边的每一个人，包括我！",
+                "有干劲的你闪闪发光！把这份热情延续下去吧。",
+                "这就是传说中的心流状态吧！好好享受它。",
+                "你的能量正在峰值！有什么想做的事情，现在就是最好的时机。",
+                "充满力量的时刻值得被铭记。愿这份热情常伴你左右。",
+                "太羡慕你现在的状态了！把这份动力传递下去吧。"
+            ],
+            frustrated: [
+                "烦躁的时候，感觉世界都在跟你作对。但这只是情绪在作祟，冷静下来，一切都会好起来的。",
+                "我知道你现在很烦躁，也许是因为事情没有按预期发展。深呼吸，给自己一点时间。",
+                "烦躁是身体在提醒你需要释放压力。试试站起来活动一下，或者找个安静的地方待一会儿。",
+                "事情不顺心确实让人烦躁，但你已经做得很好了。休息一下，换个心情再出发。",
+                "烦躁的感觉谁都经历过。别让它控制你，试着接受它，然后慢慢放下。",
+                "我感受到了你的烦躁。陪伴者在这里陪你，等你准备好了，我们再继续。"
+            ],
+            tired: [
+                "累了就好好休息吧。你已经很努力了，给自己一个喘息的机会是完全合理的。",
+                "疲惫的感觉说明你一直在付出。陪伴者心疼你，记得给自己补充能量。",
+                "身体在发出休息的信号了。停下来，喝杯水，或者小憩一会儿，你值得被温柔对待。",
+                "累的时候不要硬撑。今天的任务可以先放一放，你的状态比效率更重要。",
+                "疲惫的你也很美。今天就对自己宽容一点，明天的太阳依然会升起。",
+                "我在这里陪你。闭上眼睛，深呼吸，让自己也休息一下吧。"
+            ]
+        },
+
+        // 聊天关键词匹配规则
+        chatRules: {
+            // 上下文感知规则 - 基于上一轮对话的关联表达
+            contextAware: {
+                // 累 -> 什么都不想做/更累/...
+                累: {
+                    triggers: ['什么都不想做', '更累', '更不想动', '更累了', '还是累', '依然累', '更疲惫', '更没力气'],
+                    responses: [
+                        "刚才你说累，现在又什么都不想做，看来今天真的需要彻底休息一下，没关系的。",
+                        "我感受到了，你不只是身体累，心也有点疲惫。今天允许自己彻底放空，好吗？",
+                        "从『有点累』到『什么都不想做』，这个变化我都看在眼里。给自己放个假，不丢人。",
+                        "连什么都不想做的感觉都有了，说明你真的撑了很久。陪伴者心疼你，今天就别逞强了。",
+                        "这种从累到更累的感觉，我懂。今天就对自己温柔一点吧，剩下的交给明天。"
+                    ]
+                },
+                // 不想动 -> 真的不动/躺着/休息
+                不想动: {
+                    triggers: ['真的不动', '躺着', '休息', '不动了', '就想躺着', '不想动了'],
+                    responses: [
+                        "既然什么都不想动，那就躺着吧。陪伴者陪你一起躺着，什么都不用想。",
+                        "从『不想动』到『就想躺着』，这个决定很正确。休息也是一种努力。",
+                        "躺着也是一种前进的方式——你在给自己充电。陪伴者觉得你很智慧。",
+                        "不动就不动吧。今天的任务清单可以先放一放，你的状态比效率更重要。",
+                        "好的，我陪你。今天就做一只什么都不用做的小猫，好不好？"
+                    ]
+                },
+                // 焦虑 -> 更焦虑/睡不着/担心
+                焦虑: {
+                    triggers: ['更焦虑', '睡不着', '担心', '更担心', '还是焦虑', '焦虑死了', '很焦虑'],
+                    responses: [
+                        "从焦虑变成更焦虑，我能感受到那种无力的感觉。试着把担心的事情说出来，好吗？",
+                        "睡不着的时候思绪最容易乱跑。陪伴者在这里，陪着你慢慢理清头绪。",
+                        "焦虑升级了……别一个人扛着。告诉我，是什么事情让你这么担心？",
+                        "焦虑到睡不着，一定很难受吧。陪伴者陪着你，把担心的事情说出来会好一些。",
+                        "从『有点焦虑』到『睡不着』，这个循环我见过很多次。别怕，我们一起打破它。"
+                    ]
+                },
+                // 迷茫 -> 不知道/怎么办/怎么选
+                迷茫: {
+                    triggers: ['不知道', '怎么办', '怎么选', '选哪个', '不确定', '还是迷茫', '更迷茫'],
+                    responses: [
+                        "迷茫加上『不知道怎么办』，这大概是人生最常见的组合了。但陪伴者相信，你会找到答案的。",
+                        "从迷茫到不知道怎么办，这个过程本身就很有意义。给自己一点时间，答案会来的。",
+                        "不知道选什么的时候，其实说明你有好几个可能性。陪伴者帮你分析分析？",
+                        "迷茫还在持续……这个时候最重要的不是找到答案，而是允许自己迷茫着。",
+                        "有时候不知道怎么办，恰恰说明你在一件重要的事情面前。陪伴者陪你一起慢慢想。"
+                    ]
+                },
+                // 开心 -> 更开心/太好了/继续开心
+                开心: {
+                    triggers: ['更开心', '太好了', '继续保持', '太棒了', '好开心', '好高兴', '继续开心'],
+                    responses: [
+                        "你的开心在升级！这种正向的感觉，值得被放大和记住。",
+                        "太好了！保持这个状态，开心是会传染的。陪伴者也被你感染了呢。",
+                        "从开心到太好了，这个跳跃太美了。你值得拥有更多这样的时刻。",
+                        "好心情持续中……陪伴者真为你高兴。这样的你闪闪发光。",
+                        "继续保持！开心是最好的能量源，你正在用好心情创造更多好事情。"
+                    ]
+                }
+            },
+
+            responses: {
+               累: [
+                    "辛苦了，累了就休息一下，这是对自己最基本的温柔。",
+                    "我听到了你的疲惫。给自己一个拥抱吧，你已经很努力了。",
+                    "累的时候，就让自己歇一歇。明天又是新的一天。"
+                ],
+               不想动: [
+                    "不想动的时候，就不要强迫自己。静静地待着也是一种前进。",
+                    "有时候停下来，是为了走得更远。给自己一些喘息的空间吧。",
+                    "我理解这种感觉。不着急，慢慢来。"
+                ],
+               焦虑: [
+                    "焦虑是因为你在乎。试着把注意力放在能控制的事情上，一步一步来。",
+                    "深呼吸，我们一起面对。焦虑只是暂时的。",
+                    "把焦虑写下来，你会发现它没有想象中那么可怕。"
+                ],
+               迷茫: [
+                    "迷茫是人生的常态。这说明你在思考，在成长。",
+                    "看不清路的时候，就走好脚下的每一步。方向会慢慢清晰的。",
+                    "每一个成功的人都曾迷茫过。重要的是，我们一直在路上。"
+                ],
+               开心: [
+                    "太开心了！你的快乐也会传递给我呢。",
+                    "真好！这样的时刻值得被珍藏。",
+                    "看到你开心，我也为你高兴。愿这样的时刻多一些。"
+                ],
+               进步: [
+                    "你在进步！每一点小小的进步都值得庆祝。",
+                    "看，你又往前走了一步。为你的努力点赞！",
+                    "进步是需要被看见的。你比自己想象的更棒。"
+                ],
+               谢谢: [
+                    "不客气！我会一直在这里陪着你的。",
+                    "能帮到你我很开心，有任何需要随时找我。",
+                    "谢什么呀，陪着你也是我的快乐。"
+                ],
+                help: [
+                    "当然愿意帮你！说说看，有什么事我可以为你做的？",
+                    "我在这里，尽管开口吧。",
+                    "帮你是我最开心的事。告诉我你需要什么。"
+                ]
+            },
+            defaultResponses: [
+                "我听到了。你的感受很重要，我们可以慢慢聊。",
+                "谢谢你愿意和我分享。我在这里，随时倾听。",
+                "不管发生什么，记得你不是一个人。",
+                "我会一直在这里陪伴你。",
+                "你的感受我都能理解。说出来就会好一些的。"
+            ]
+        },
+
+        // 庆祝语库
+        celebrations: [
+            "太棒了！又完成了一个任务，你真了不起！",
+            "恭喜你！每完成一个任务，你就离目标更近一步。",
+            "做得好！这就是持续努力的力量。",
+            "又攻下一城！为你这份执行力点赞！",
+            "完成了！你的效率让复盘官都刮目相看呢。",
+            "太厉害了吧！继续保持这个势头！",
+            "完成了！今天又是收获满满的一天。",
+            "干得漂亮！小小的胜利，累积成大大的成功。"
+        ],
+
+        // 成就激励语库 - 针对困难任务和连续完成
+        achievementBoost: {
+            hardTask: [
+                { icon: "💎", text: "「{task}」——这是你迎难而上的证明。每一次征服困难，都在塑造更强大的你。" },
+                { icon: "🔥", text: "你做到了！「{task}」曾让你感到压力，如今已被你攻下。这种成就感，值得铭记。" },
+                { icon: "⚡", text: "困难从来不是阻碍，你才是。「{task}」的完成，证明了你的潜力远超你对自己的认知。" },
+                { icon: "🎯", text: "「{task}」——困难任务被你征服了。这就是你，比昨天的自己更进一步。" },
+                { icon: "🌟", text: "能把「{task}」这样的难题拿下，说明你比自己以为的更厉害。继续相信自己的力量。" }
+            ],
+            multiTasks: [
+                { icon: "🚀", text: "一口气完成{taskCount}个任务！这种高效的节奏，让复盘官都感到惊喜。" },
+                { icon: "💫", text: "今天的你火力全开，连续解决了{taskCount}个任务。这份专注力和执行力，正是成长的样子。" },
+                { icon: "🏅", text: "连续完成{taskCount}项任务，这不是偶然，这是你积累的力量在爆发。" },
+                { icon: "✨", text: "{taskCount}个任务，全部拿下！看到你这么有状态，陪伴者都替你开心。" },
+                { icon: "🌈", text: "今天你连续完成了{taskCount}件事，每一件都在搭建你想要的未来。" }
+            ],
+            multiHardTasks: [
+                { icon: "🏆", text: "连续攻克{taskCount}个困难任务——这不是普通的成就，这是你实力的证明。「{taskNames}」都已被你拿下。" },
+                { icon: "👑", text: "今天的你简直无懈可击！{taskCount}个高难度任务：「{taskNames}」，全部被你击破。这份韧性，值得骄傲。" },
+                { icon: "🎖️", text: "勇敢者从不畏惧困难，而你今天证明了这一点。「{taskNames}」这些挑战，都被你一一化解。" }
+            ]
+        },
+
+        // 复盘建议模板
+        adviceTemplates: {
+            highStudyTime: "你在学习类任务上花费了大量时间，这说明你真的很努力。如果某些科目耗时远超预估，可能意味着这些知识点需要重点关注。",
+            highWorkTime: "工作任务的占比很高，注意适时休息。高效工作需要充沛的精力支撑。",
+            highLifeTask: "生活类任务占据了不少时间，照顾好自己也是重要的事。保持生活平衡，才能更好地前行。",
+            highHardTasks: "你这段时间完成了不少困难任务，真的很棒！但也要注意在困难任务之间穿插一些轻松的休息。",
+            lowCompletion: "任务完成率还有提升空间。建议从小任务开始建立信心，或者请调度员帮忙拆解大任务。",
+            highStuck: "最近'卡住了'的情绪出现得比较频繁。也许可以尝试把困难任务交给调度员拆解，先从最简单的第一步开始。",
+            highFlat: "你的情绪比较平稳，这是很好的状态。继续保持，如果想更有动力，可以尝试给自己一些小奖励。",
+            lowStuck: "你应对困难的能力在提升！继续保持这种心态。",
+            longHours: "注意休息！长时间高强度工作/学习后，记得给自己留出放松的时间。",
+            balancedLife: "你的时间分配很均衡，学习、工作、生活都有顾及。这是可持续发展的好模式。"
+        },
+
+        // 任务拆解提示
+        subtaskTemplates: {
+            hard: [
+                "先花5分钟了解任务背景和要求",
+                "分解成几个小部分逐一攻克",
+                "遇到困难及时记录，稍后集中解决",
+                "完成后做一次回顾总结"
+            ],
+            longHours: [
+                "先规划时间块，分段完成",
+                "设置阶段性小目标",
+                "每完成一个阶段就休息一下",
+                "最后留出检查和修改的时间"
+            ]
+        },
+
+        // 细粒度起步动作模板（用于重新拆解困难任务）
+        microStepTemplates: {
+            // 写作类
+            写作: [
+                { step: "打开文档编辑器", micro: "① 双击桌面图标或按 Win+S 搜索" },
+                { step: "写下标题或主题", micro: "② 用一句话概括核心观点" },
+                { step: "列出三个要点", micro: "③ 每点只用3-5个词记录关键词" }
+            ],
+            // 编程类
+            编程: [
+                { step: "打开开发环境", micro: "① 启动IDE或编辑器" },
+                { step: "创建或找到文件", micro: "② 在项目目录中找到对应文件" },
+                { step: "写第一个函数", micro: "③ 只写函数名和空壳，参数先留空" }
+            ],
+            // 学习类
+            学习: [
+                { step: "打开教材或课程", micro: "① 翻到对应章节或打开视频" },
+                { step: "阅读第一段", micro: "② 给自己2分钟只看一小节" },
+                { step: "记下关键词", micro: "③ 用自己的话写1-2句总结" }
+            ],
+            // 通用
+            通用: [
+                { step: "做好准备", micro: "① 把需要用到的东西都放到面前" },
+                { step: "开始第一步", micro: "② 不管怎样，先做最简单的一步" },
+                { step: "继续下一步", micro: "③ 完成后休息30秒，再做下一步" }
+            ]
+        },
+
+        // 复盘官→调度员建议模板
+        reviewerToDispatcher: {
+            study: [
+                { suggest: "复盘官建议：明天优先处理积压的【学习类】任务", type: "study", reason: "近期学习任务完成率偏低" },
+                { suggest: "复盘官建议：近期【学习类】任务耗时较多，建议设为明日最高优先级", type: "study", reason: "学习效率有提升空间" }
+            ],
+            work: [
+                { suggest: "复盘官建议：近期【工作类】任务完成率偏低，建议将其设为明日最高优先级", type: "work", reason: "工作进度需要关注" },
+                { suggest: "复盘官建议：【工作类】任务积压较多，让调度员帮你重新规划时间块", type: "work", reason: "工作节奏需要调整" }
+            ],
+            life: [
+                { suggest: "复盘官建议：别忘了安排一些【生活类】任务给自己充充电", type: "life", reason: "生活平衡需要关注" }
+            ],
+            hard: [
+                { suggest: "复盘官建议：你最近攻克了不少困难任务，继续保持这个节奏", type: "hard", reason: "困难任务完成率高" }
+            ]
+        },
+
+        // 小步骤成就子库 - 针对微小进展的即时鼓励语
+        microStepBoost: [
+            { icon: "✨", text: "又搞定一小步，离目标更近了！" },
+            { icon: "👍", text: "完成了！真棒的开端，继续保持！" },
+            { icon: "🎯", text: "这一下就划掉了，大任务变小任务，继续拆！" },
+            { icon: "💪", text: "一步一个脚印，今天的你很踏实。" },
+            { icon: "🌟", text: "把大目标切成小块，每块都闪闪发光。" },
+            { icon: "🚀", text: "冲鸭！完成这一步，离终点又近了一大截！" },
+            { icon: "🔥", text: "这波操作太秀了，完成感满满！" },
+            { icon: "😊", text: "做完了！给自己点个赞吧。" },
+            { icon: "📈", text: "进度条又往前挪了一格，成就感+1！" },
+            { icon: "⚡", text: "快速搞定！效率达人就是你！" }
+        ]
+    };
+
+    // ============================================
+    // 数据模型与存储
+    // ============================================
+    const DataStore = {
+        KEYS: {
+            courses: 'xuecheng_courses',
+            tasks: 'xuecheng_tasks',
+            moodLog: 'xuecheng_mood',
+            completedTasks: 'xuecheng_completed',
+            // 协作联动相关
+            dispatcherPreference: 'xuecheng_dispatcher_pref', // 调度员优先级偏好
+            firstEmotionLog: 'xuecheng_first_emotion', // 每日首次情绪记录
+            stuckCount: 'xuecheng_stuck_count', // 连续卡住计数
+            // 第五轮：拆解步骤状态和折叠状态
+            subtaskStates: 'xuecheng_subtask_states', // 拆解步骤完成状态
+            taskExpanded: 'xuecheng_task_expanded' // 任务折叠/展开状态
+        },
+
+        // 获取课程
+        getCourses() {
+            return JSON.parse(localStorage.getItem(this.KEYS.courses) || '[]');
+        },
+
+        // 保存课程
+        saveCourses(courses) {
+            localStorage.setItem(this.KEYS.courses, JSON.stringify(courses));
+        },
+
+        // 获取任务
+        getTasks() {
+            return JSON.parse(localStorage.getItem(this.KEYS.tasks) || '[]');
+        },
+
+        // 保存任务
+        saveTasks(tasks) {
+            localStorage.setItem(this.KEYS.tasks, JSON.stringify(tasks));
+        },
+
+        // 获取心态日志
+        getMoodLog() {
+            return JSON.parse(localStorage.getItem(this.KEYS.moodLog) || '[]');
+        },
+
+        // 保存心态日志
+        saveMoodLog(log) {
+            localStorage.setItem(this.KEYS.moodLog, JSON.stringify(log));
+        },
+
+        // 获取已完成任务
+        getCompletedTasks() {
+            return JSON.parse(localStorage.getItem(this.KEYS.completedTasks) || '[]');
+        },
+
+        // 保存已完成任务
+        saveCompletedTasks(tasks) {
+            localStorage.setItem(this.KEYS.completedTasks, JSON.stringify(tasks));
+        },
+
+        // ============================================
+        // 协作联动相关
+        // ============================================
+
+        // 获取调度员优先级偏好
+        getDispatcherPreference() {
+            return JSON.parse(localStorage.getItem(this.KEYS.dispatcherPreference) || 'null');
+        },
+
+        // 保存调度员优先级偏好
+        saveDispatcherPreference(pref) {
+            localStorage.setItem(this.KEYS.dispatcherPreference, JSON.stringify(pref));
+        },
+
+        // 清除调度员优先级偏好
+        clearDispatcherPreference() {
+            localStorage.removeItem(this.KEYS.dispatcherPreference);
+        },
+
+        // 获取每日首次情绪记录
+        getFirstEmotionLog() {
+            return JSON.parse(localStorage.getItem(this.KEYS.firstEmotionLog) || '[]');
+        },
+
+        // 保存每日首次情绪记录
+        saveFirstEmotionLog(log) {
+            localStorage.setItem(this.KEYS.firstEmotionLog, JSON.stringify(log));
+        },
+
+        // 获取连续卡住计数状态
+        getStuckCount() {
+            return JSON.parse(localStorage.getItem(this.KEYS.stuckCount) || '{"count": 0, "lastDate": null, "proposalShown": false}');
+        },
+
+        // 保存连续卡住计数状态
+        saveStuckCount(state) {
+            localStorage.setItem(this.KEYS.stuckCount, JSON.stringify(state));
+        },
+
+        // ============================================
+        // 第五轮：拆解步骤状态和折叠状态
+        // ============================================
+
+        // 获取拆解步骤完成状态
+        getSubtaskStates() {
+            return JSON.parse(localStorage.getItem(this.KEYS.subtaskStates) || '{}');
+        },
+
+        // 保存拆解步骤完成状态
+        saveSubtaskStates(states) {
+            localStorage.setItem(this.KEYS.subtaskStates, JSON.stringify(states));
+        },
+
+        // 更新单个步骤状态
+        updateSubtaskState(taskId, subtaskIndex, completed) {
+            const states = this.getSubtaskStates();
+            if (!states[taskId]) {
+                states[taskId] = { subtasks: [], microSteps: [] };
+            }
+            states[taskId].subtasks[subtaskIndex] = completed;
+            this.saveSubtaskStates(states);
+        },
+
+        // 获取任务折叠/展开状态
+        getTaskExpandedState() {
+            return JSON.parse(localStorage.getItem(this.KEYS.taskExpanded) || '{}');
+        },
+
+        // 保存任务折叠/展开状态
+        saveTaskExpandedState(state) {
+            localStorage.setItem(this.KEYS.taskExpanded, JSON.stringify(state));
+        },
+
+        // 初始化示例数据
+        initSampleData() {
+            if (this.getCourses().length === 0 && this.getTasks().length === 0) {
+                // 示例课程
+                const courses = [
+                    { id: 1, name: '高等数学', day: 1, start: '08:00', end: '09:40' },
+                    { id: 2, name: '大学英语', day: 3, start: '10:00', end: '11:40' }
+                ];
+                this.saveCourses(courses);
+
+                // 示例任务
+                const tasks = [
+                    { id: 1, name: '高数第三章习题', type: 'study', hours: 2.5, deadline: this.getFutureDate(3), importance: 'high', difficulty: 'hard', completed: false, createdAt: this.getPastDate(5) },
+                    { id: 2, name: '准备英语演讲稿', type: 'study', hours: 1, deadline: this.getFutureDate(7), importance: 'medium', difficulty: 'normal', completed: false, createdAt: this.getPastDate(3) },
+                    { id: 3, name: '整理房间', type: 'life', hours: 0.5, deadline: this.getFutureDate(2), importance: 'low', difficulty: 'easy', completed: false, createdAt: this.getPastDate(1) },
+                    { id: 4, name: '项目周报', type: 'work', hours: 4, deadline: this.getFutureDate(5), importance: 'high', difficulty: 'hard', completed: false, createdAt: this.getPastDate(2) }
+                ];
+                this.saveTasks(tasks);
+
+                // 示例心态日志
+                const moodLog = [
+                    { timestamp: this.getPastDate(4), emotion: 'motivated', source: 'chat', message: '感觉今天特别有干劲！' },
+                    { timestamp: this.getPastDate(3), emotion: 'stable', source: 'emotion' },
+                    { timestamp: this.getPastDate(2), emotion: 'stuck', source: 'emotion' },
+                    { timestamp: this.getPastDate(1), emotion: 'flat', source: 'emotion' },
+                    { timestamp: this.getPastDate(0.5), emotion: 'stable', source: 'chat', message: '状态慢慢回来了' }
+                ];
+                this.saveMoodLog(moodLog);
+
+                // 示例完成历史
+                const completedTasks = [
+                    { taskId: 1, name: '完成第一节网课', type: 'study', hours: 1.5, completedAt: this.getPastDate(4) },
+                    { taskId: 2, name: '晨跑5公里', type: 'life', hours: 0.8, completedAt: this.getPastDate(3) }
+                ];
+                this.saveCompletedTasks(completedTasks);
+            }
+        },
+
+        getFutureDate(days) {
+            const date = new Date();
+            date.setDate(date.getDate() + days);
+            return date.toISOString().split('T')[0];
+        },
+
+        getPastDate(days) {
+            const date = new Date();
+            date.setDate(date.getDate() - days);
+            return date.toISOString();
+        }
+    };
+
+    // ============================================
+    // 应用主逻辑
+    // ============================================
+    const App = {
+        timeChart: null,
+        chatHistory: [], // 聊天记录，最多保留6条
+        lastUserMessage: '', // 上一轮用户消息
+        lastBotMessage: '', // 上一轮陪伴者回复
+        todayFirstCompleted: false, // 今日是否已完成首个任务
+        nightReminderShown: false, // 夜间提醒是否已显示
+
+        init() {
+            DataStore.initSampleData();
+            this.bindEvents();
+            this.initHomePage();
+            this.renderCourseList();
+            this.renderTaskList();
+
+            // 检查是否是新的日期，如果是则重置徽章状态
+            const today = new Date().toDateString();
+            const lastDate = localStorage.getItem('xuecheng_last_date');
+            if (lastDate !== today) {
+                this.todayFirstCompleted = false;
+                localStorage.setItem('xuecheng_last_date', today);
+            }
+
+            this.checkAndShowDispatcherBadge();
+            this.checkNightReminder();
+            this.initDispatcherPreference();
+            this.checkAndShowStuckProposal();
+
+            // 每分钟检查一次夜间提醒
+            setInterval(() => {
+                this.checkNightReminder();
+            }, 60000);
+        },
+
+        // 绑定事件
+        bindEvents() {
+            // 导航栏快速添加待办按钮
+            document.getElementById('nav-quick-add-btn').addEventListener('click', () => {
+                const entryToggle = document.getElementById('entry-toggle');
+                const entryContent = document.getElementById('entry-content');
+                entryToggle.classList.add('open');
+                entryContent.classList.add('show');
+                // 滚动到数据入口区域
+                document.querySelector('.entry-section').scrollIntoView({ behavior: 'smooth' });
+                // 聚焦到任务名称输入框
+                setTimeout(() => {
+                    document.getElementById('task-name').focus();
+                }, 400);
+            });
+
+            // 数据入口折叠
+            document.getElementById('entry-toggle').addEventListener('click', () => {
+                const toggle = document.getElementById('entry-toggle');
+                const content = document.getElementById('entry-content');
+                toggle.classList.toggle('open');
+                content.classList.toggle('show');
+            });
+
+            // 课程表单
+            document.getElementById('course-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.addCourse();
+            });
+
+            // 任务表单
+            document.getElementById('task-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.addTask();
+            });
+
+            // 调度员时间范围切换
+            document.getElementById('dispatcher-range').addEventListener('change', () => {
+                this.renderDispatcherTasks();
+            });
+
+            // 情绪按钮
+            document.querySelectorAll('.emotion-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    this.handleEmotion(btn.dataset.emotion);
+                });
+            });
+
+            // 情绪确认弹窗事件
+            document.getElementById('emotion-confirm-btn').addEventListener('click', () => {
+                this.confirmEmotionRecord();
+            });
+
+            document.getElementById('emotion-cancel-btn').addEventListener('click', () => {
+                this.cancelEmotionRecord();
+            });
+
+            // 点击弹窗外部关闭
+            document.getElementById('emotion-confirm-overlay').addEventListener('click', (e) => {
+                if (e.target.id === 'emotion-confirm-overlay') {
+                    this.cancelEmotionRecord();
+                }
+            });
+
+            // 聊天发送
+            document.getElementById('chat-send').addEventListener('click', () => this.sendChat());
+            document.getElementById('chat-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.sendChat();
+            });
+
+            // 复盘刷新
+            document.getElementById('refresh-review').addEventListener('click', () => {
+                this.renderReviewerData();
+            });
+
+            document.getElementById('reviewer-range').addEventListener('change', () => {
+                this.renderReviewerData();
+            });
+
+            // 协作联动事件
+            document.getElementById('adopt-suggestion-btn').addEventListener('click', () => {
+                this.adoptDispatcherSuggestion();
+            });
+
+            document.getElementById('clear-preference').addEventListener('click', () => {
+                this.clearDispatcherPreference();
+            });
+
+            document.getElementById('ask-dispatcher-btn').addEventListener('click', () => {
+                this.requestDispatcherHelp();
+            });
+        },
+
+        // 初始化首页
+        initHomePage() {
+            this.updateDateTime();
+            this.renderQuote();
+            this.renderDispatcherTasks();
+            this.renderReviewerData();
+            this.renderChatHistory();
+            this.checkNightReminder();
+        },
+
+        // 渲染聊天历史
+        renderChatHistory() {
+            const container = document.getElementById('chat-messages');
+            if (this.chatHistory.length === 0) {
+                container.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px 0;font-size:13px;">这里会显示你和陪伴者的对话</div>';
+                return;
+            }
+            container.innerHTML = this.chatHistory.map(msg => `
+                <div class="chat-message ${msg.role}">
+                    <div class="chat-message-header">
+                        ${msg.role === 'user' ? '<span>你说</span>' : '<span>🌸 陪伴者</span>'}
+                    </div>
+                    ${msg.text}
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        },
+
+        // ============================================
+        // 协作联动 - 调度员优先级偏好
+        // ============================================
+        initDispatcherPreference() {
+            const pref = DataStore.getDispatcherPreference();
+            const prefEl = document.getElementById('dispatcher-preference');
+            const prefText = document.getElementById('preference-type-text');
+            const typeNames = { study: '学习', work: '工作', life: '生活', hard: '困难任务' };
+
+            if (pref) {
+                prefText.textContent = `📌 优先${typeNames[pref.type] || '任务'}`;
+                prefEl.classList.add('show');
+            } else {
+                prefEl.classList.remove('show');
+            }
+        },
+
+        // 采纳复盘官建议
+        adoptDispatcherSuggestion() {
+            const suggestionEl = document.getElementById('reviewer-suggestion');
+            const contentEl = document.getElementById('reviewer-suggestion-content');
+            const btn = document.getElementById('adopt-suggestion-btn');
+
+            if (btn.dataset.adopted === 'true') {
+                return;
+            }
+
+            const pref = DataStore.getDispatcherPreference();
+            if (pref) {
+                btn.textContent = '已采纳 ✓';
+                btn.dataset.adopted = 'true';
+                btn.disabled = true;
+                btn.style.background = 'var(--accent-green)';
+
+                // 刷新调度员任务列表以应用优先级
+                setTimeout(() => {
+                    this.renderDispatcherTasks();
+                }, 300);
+            }
+        },
+
+        // 清除复盘建议偏好
+        clearDispatcherPreference() {
+            DataStore.clearDispatcherPreference();
+            this.initDispatcherPreference();
+            this.renderDispatcherTasks();
+        },
+
+        // ============================================
+        // 协作联动 - 陪伴者→调度员情感关怀
+        // ============================================
+        checkAndShowStuckProposal() {
+            const stuckState = DataStore.getStuckCount();
+            const today = new Date().toDateString();
+            const proposalEl = document.getElementById('companion-stuck-proposal');
+            const proposalText = document.getElementById('stuck-proposal-text');
+
+            // 检查今天是否已显示过提议
+            if (stuckState.proposalShown && stuckState.lastDate === today) {
+                proposalEl.classList.add('show');
+                return;
+            }
+
+            // 检查是否连续两天首次情绪都是"卡住了"
+            if (stuckState.count >= 2) {
+                proposalText.textContent = '这两天好像都有点卡住，要不要让调度员把你最近的一个困难任务拆得更细一点，帮你找回节奏？';
+                proposalEl.classList.add('show');
+            }
+        },
+
+        // 请求调度员帮助（重新拆解困难任务）
+        requestDispatcherHelp() {
+            // 1. 隐藏提议
+            const proposalEl = document.getElementById('companion-stuck-proposal');
+            proposalEl.classList.remove('show');
+
+            // 2. 重置连续卡住计数
+            const stuckState = DataStore.getStuckCount();
+            stuckState.count = 0;
+            stuckState.proposalShown = true;
+            DataStore.saveStuckCount(stuckState);
+
+            // 3. 找到最近添加或最近截止的困难任务
+            const tasks = DataStore.getTasks();
+            const hardTasks = tasks.filter(t => !t.completed && t.difficulty === 'hard');
+
+            if (hardTasks.length === 0) {
+                // 没有困难任务，显示提示
+                this.showChatMessage('调度员发现你目前没有标记为困难的任务。如果你觉得某个任务很难，可以把它标记为困难，调度员会帮你拆解的～');
+                return;
+            }
+
+            // 按最近添加或最近截止排序
+            hardTasks.sort((a, b) => {
+                const dateA = new Date(a.deadline);
+                const dateB = new Date(b.deadline);
+                return dateA - dateB;
+            });
+
+            const targetTask = hardTasks[0];
+            const taskId = targetTask.id;
+
+            // 4. 生成更细粒度的拆解
+            const microSteps = this.generateMicroSteps(targetTask.name);
+
+            // 5. 在调度员卡片中定位并高亮该任务，然后更新拆解
+            this.highlightAndRefineTask(taskId, microSteps);
+
+            // 6. 滚动到调度员卡片
+            document.querySelector('.agent-dispatcher').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        },
+
+        // 生成更细粒度的起步动作
+        generateMicroSteps(taskName) {
+            const templates = TextLibrary.microStepTemplates;
+            let category = '通用';
+
+            const nameLower = taskName.toLowerCase();
+            if (nameLower.includes('论文') || nameLower.includes('报告') || nameLower.includes('文章') || nameLower.includes('写作')) {
+                category = '写作';
+            } else if (nameLower.includes('代码') || nameLower.includes('程序') || nameLower.includes('开发') || nameLower.includes('编程')) {
+                category = '编程';
+            } else if (nameLower.includes('学习') || nameLower.includes('复习') || nameLower.includes('预习') || nameLower.includes('看书')) {
+                category = '学习';
+            }
+
+            return templates[category] || templates['通用'];
+        },
+
+        // 高亮任务并重新拆解
+        highlightAndRefineTask(taskId, microSteps) {
+            // 更新任务存储中的拆解信息（如果有的话）
+            const tasks = DataStore.getTasks();
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.refinedMicroSteps = microSteps;
+                DataStore.saveTasks(tasks);
+            }
+
+            // 重新渲染调度员任务
+            this.renderDispatcherTasks();
+
+            // 高亮目标任务
+            setTimeout(() => {
+                const taskCards = document.querySelectorAll('.task-card');
+                taskCards.forEach(card => {
+                    if (card.dataset.taskId == taskId) {
+                        card.classList.add('highlight');
+                        // 滚动到该任务
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        // 2秒后移除高亮
+                        setTimeout(() => {
+                            card.classList.remove('highlight');
+                        }, 2000);
+                    }
+                });
+            }, 100);
+        },
+
+        // 显示聊天消息（用于内部提示）
+        showChatMessage(text) {
+            // 在聊天窗口显示一条系统提示
+            this.chatHistory.push({ role: 'bot', text: text });
+            if (this.chatHistory.length > 6) {
+                this.chatHistory.shift();
+            }
+            this.renderChatHistory();
+        },
+
+        // 更新时间
+        updateDateTime() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('zh-CN', options);
+            document.getElementById('greeting').textContent = this.getGreeting();
+        },
+
+        // 获取问候语
+        getGreeting() {
+            const hour = new Date().getHours();
+            if (hour < 6) return '夜深了，早点休息';
+            if (hour < 9) return '早安，新的一天开始了';
+            if (hour < 12) return '上午好，保持专注';
+            if (hour < 14) return '午后时光，继续加油';
+            if (hour < 18) return '下午好，你做得很好';
+            if (hour < 22) return '晚上好，记得休息';
+            return '夜深了，放轻松';
+        },
+
+        // 获取随机引言
+        renderQuote() {
+            const quotes = TextLibrary.quotes;
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('companion-quote').textContent = `「 ${quote} 」`;
+        },
+
+        // ============================================
+        // 课程管理
+        // ============================================
+        addCourse() {
+            const name = document.getElementById('course-name').value.trim();
+            const day = parseInt(document.getElementById('course-day').value);
+            const start = document.getElementById('course-start').value;
+            const end = document.getElementById('course-end').value;
+
+            if (!name || !day || !start || !end) return;
+
+            const courses = DataStore.getCourses();
+            const newCourse = {
+                id: Date.now(),
+                name,
+                day,
+                start,
+                end
+            };
+
+            courses.push(newCourse);
+            courses.sort((a, b) => a.day - b.day);
+            DataStore.saveCourses(courses);
+
+            document.getElementById('course-form').reset();
+            this.renderCourseList();
+        },
+
+        renderCourseList() {
+            const courses = DataStore.getCourses();
+            const dayNames = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            const container = document.getElementById('course-list');
+
+            if (courses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📚</div>
+                        <div class="empty-state-text">还没有添加课程</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = courses.map(course => `
+                <div class="list-item fade-in">
+                    <div class="list-item-content">
+                        <div class="list-item-title">${course.name}</div>
+                        <div class="list-item-meta">${dayNames[course.day]} · ${course.start} - ${course.end}</div>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="btn btn-danger btn-sm" onclick="App.deleteCourse(${course.id})">删除</button>
+                    </div>
+                </div>
+            `).join('');
+        },
+
+        deleteCourse(id) {
+            let courses = DataStore.getCourses();
+            courses = courses.filter(c => c.id !== id);
+            DataStore.saveCourses(courses);
+            this.renderCourseList();
+        },
+
+        // ============================================
+        // 任务管理
+        // ============================================
+        addTask() {
+            const name = document.getElementById('task-name').value.trim();
+            const type = document.getElementById('task-type').value;
+            const hours = parseFloat(document.getElementById('task-hours').value);
+            const deadline = document.getElementById('task-deadline').value;
+            const importance = document.getElementById('task-importance').value;
+            const difficulty = document.getElementById('task-difficulty').value;
+
+            if (!name || !type || !hours || !deadline || !importance || !difficulty) return;
+
+            const tasks = DataStore.getTasks();
+            const newTask = {
+                id: Date.now(),
+                name,
+                type,
+                hours,
+                deadline,
+                importance,
+                difficulty,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.push(newTask);
+            DataStore.saveTasks(tasks);
+
+            document.getElementById('task-form').reset();
+            document.getElementById('task-hours').value = '1';
+            this.renderTaskList();
+        },
+
+        renderTaskList() {
+            const tasks = DataStore.getTasks();
+            const container = document.getElementById('task-list');
+            const typeNames = { study: '学习', work: '工作', life: '生活', other: '其他' };
+            const impNames = { high: '高', medium: '中', low: '低' };
+            const diffNames = { easy: '简单', normal: '中等', hard: '困难' };
+            const typeClasses = { study: 'tag-study', work: 'tag-work', life: 'tag-life', other: 'tag-other' };
+            const impClasses = { high: 'tag-high', medium: 'tag-medium', low: 'tag-low' };
+            const diffClasses = { easy: 'tag-easy', normal: 'tag-normal', hard: 'tag-hard' };
+
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <div class="empty-state-text">还没有待办任务</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tasks.map(task => `
+                <div class="list-item fade-in ${task.completed ? 'tag-completed' : ''}">
+                    <div class="list-item-content">
+                        <div class="list-item-title" style="${task.completed ? 'text-decoration:line-through;color:var(--text-muted)' : ''}">
+                            ${task.name}
+                        </div>
+                        <div class="list-item-meta">
+                            <span class="tag ${typeClasses[task.type]}">${typeNames[task.type]}</span>
+                            <span class="tag ${impClasses[task.importance]}">${impNames[task.importance]}重要</span>
+                            <span class="tag ${diffClasses[task.difficulty]}">${diffNames[task.difficulty]}</span>
+                            <span>⏱ ${task.hours}h</span>
+                            <span>📅 ${task.deadline}</span>
+                        </div>
+                    </div>
+                    <div class="list-item-actions">
+                        ${!task.completed ? `
+                            <button class="btn btn-success btn-sm" onclick="App.completeTask(${task.id})">完成</button>
+                        ` : ''}
+                        <button class="btn btn-danger btn-sm" onclick="App.deleteTask(${task.id})">删除</button>
+                    </div>
+                </div>
+            `).join('');
+        },
+
+        deleteTask(id) {
+            let tasks = DataStore.getTasks();
+            tasks = tasks.filter(t => t.id !== id);
+            DataStore.saveTasks(tasks);
+            this.renderTaskList();
+        },
+
+        completeTask(id) {
+            let tasks = DataStore.getTasks();
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = true;
+                task.completedAt = new Date().toISOString();
+                DataStore.saveTasks(tasks);
+
+                // 保存到完成历史
+                const completed = DataStore.getCompletedTasks();
+                completed.push({
+                    taskId: id,
+                    name: task.name,
+                    type: task.type,
+                    hours: task.hours,
+                    difficulty: task.difficulty,
+                    completedAt: task.completedAt
+                });
+                DataStore.saveCompletedTasks(completed);
+
+                // 检查是否是今日首次完成
+                const today = new Date().toDateString();
+                const todayFirst = completed.filter(t => new Date(t.completedAt).toDateString() === today);
+                if (todayFirst.length === 1) {
+                    // 今日首次完成，隐藏徽章
+                    this.todayFirstCompleted = true;
+                    this.hideDispatcherBadge();
+                }
+
+                // 先显示普通庆祝语
+                this.showCelebration();
+
+                // 检测并显示成就激励
+                setTimeout(() => {
+                    this.checkAndShowAchievementBoost(task, completed);
+                }, 3500);
+
+                this.renderTaskList();
+                this.renderDispatcherTasks();
+            }
+        },
+
+        showCelebration() {
+            const celebration = document.getElementById('celebration');
+            const text = document.getElementById('celebration-text');
+            text.textContent = TextLibrary.celebrations[Math.floor(Math.random() * TextLibrary.celebrations.length)];
+            celebration.classList.add('show');
+
+            setTimeout(() => {
+                celebration.classList.remove('show');
+            }, 3000);
+        },
+
+        // 检测并显示成就激励
+        checkAndShowAchievementBoost(currentTask, completedHistory) {
+            const today = new Date().toDateString();
+            const todayCompleted = completedHistory.filter(t => {
+                return new Date(t.completedAt).toDateString() === today;
+            });
+
+            const hardTasksToday = todayCompleted.filter(t => t.difficulty === 'hard');
+            const hardTaskNames = hardTasksToday.map(t => t.name);
+
+            let showBoost = false;
+            let icon = '';
+            let text = '';
+
+            // 条件1: 完成困难任务
+            if (currentTask.difficulty === 'hard') {
+                const templates = TextLibrary.achievementBoost.hardTask;
+                const template = templates[Math.floor(Math.random() * templates.length)];
+                icon = template.icon;
+                text = template.text.replace('{task}', currentTask.name);
+                showBoost = true;
+            }
+
+            // 条件2: 同一天内完成2个及以上任务
+            if (todayCompleted.length >= 2) {
+                const taskCount = todayCompleted.length;
+
+                // 如果都是困难任务
+                if (hardTaskNames.length >= 2) {
+                    const templates = TextLibrary.achievementBoost.multiHardTasks;
+                    const template = templates[Math.floor(Math.random() * templates.length)];
+                    icon = template.icon;
+                    text = template.text
+                        .replace('{taskCount}', taskCount)
+                        .replace('{taskNames}', hardTaskNames.slice(0, 3).join('」「'));
+                    showBoost = true;
+                } else {
+                    const templates = TextLibrary.achievementBoost.multiTasks;
+                    const template = templates[Math.floor(Math.random() * templates.length)];
+                    icon = template.icon;
+                    text = template.text.replace('{taskCount}', taskCount);
+                    showBoost = true;
+                }
+            }
+
+            if (showBoost) {
+                this.showAchievementBoost(icon, text);
+            }
+        },
+
+        showAchievementBoost(icon, text) {
+            const boost = document.getElementById('achievement-boost');
+            const boostIcon = document.getElementById('achievement-icon');
+            const boostText = document.getElementById('achievement-text');
+
+            boostIcon.textContent = icon;
+            boostText.textContent = text;
+            boost.classList.add('show');
+
+            // 6秒后隐藏
+            setTimeout(() => {
+                boost.classList.remove('show');
+            }, 6000);
+        },
+
+        // 检查并显示调度员待办徽章
+        checkAndShowDispatcherBadge() {
+            const today = new Date().toDateString();
+            const tasks = DataStore.getTasks();
+            const todayTasks = tasks.filter(t => {
+                const deadline = new Date(t.deadline);
+                return !t.completed && deadline.toDateString() === today;
+            });
+
+            const completedToday = DataStore.getCompletedTasks().filter(t => 
+                new Date(t.completedAt).toDateString() === today
+            );
+
+            // 如果今日有未完成任务且尚未完成任何任务，显示徽章
+            if (todayTasks.length > 0 && completedToday.length === 0) {
+                const badge = document.getElementById('dispatcher-badge');
+                if (badge) {
+                    badge.textContent = `有${todayTasks.length}件事等你启动`;
+                    badge.classList.add('show');
+                }
+                this.todayFirstCompleted = false;
+            }
+        },
+
+        hideDispatcherBadge() {
+            const badge = document.getElementById('dispatcher-badge');
+            if (badge) {
+                badge.classList.remove('show');
+            }
+        },
+
+        // 检查夜间智能提醒
+        checkNightReminder() {
+            const hour = new Date().getHours();
+            const nightReminderEl = document.getElementById('night-reminder');
+
+            // 只在22点后到凌晨4点前显示
+            if (hour >= 22 || hour < 4) {
+                const tasks = DataStore.getTasks();
+                const hardTasks = tasks.filter(t => !t.completed && t.difficulty === 'hard');
+
+                if (hardTasks.length > 0 && !this.nightReminderShown) {
+                    // 显示夜间提醒
+                    const taskName = hardTasks[0].name; // 取第一个困难任务
+                    if (nightReminderEl) {
+                        nightReminderEl.innerHTML = `<span class="night-reminder-icon">🌙</span>夜深了，明天再攻克「${taskName}」也许更清醒哦`;
+                        nightReminderEl.classList.add('show');
+                    }
+                    this.nightReminderShown = true;
+                }
+            } else {
+                // 凌晨4点后隐藏夜间提醒
+                if (nightReminderEl) {
+                    nightReminderEl.classList.remove('show');
+                }
+                this.nightReminderShown = false;
+            }
+        },
+
+        // ============================================
+        // 调度员 - 任务规划（第五轮：可交互清单+折叠）
+        // ============================================
+        renderDispatcherTasks() {
+            const range = document.getElementById('dispatcher-range').value;
+            const tasks = DataStore.getTasks().filter(t => !t.completed);
+            const now = new Date();
+            let startDate, endDate;
+
+            switch (range) {
+                case 'today':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+                    break;
+                case 'week':
+                    startDate = new Date(now);
+                    endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+                    break;
+                case 'halfMonth':
+                    startDate = new Date(now);
+                    endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 15);
+                    break;
+                case 'month':
+                    startDate = new Date(now);
+                    endDate = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
+                    break;
+                case 'halfYear':
+                    startDate = new Date(now);
+                    endDate = new Date(now.getFullYear(), now.getMonth() + 6, now.getDate());
+                    break;
+                case 'year':
+                    startDate = new Date(now);
+                    endDate = new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
+                    break;
+            }
+
+            // 筛选时间范围内的任务
+            const filteredTasks = tasks.filter(t => {
+                const deadline = new Date(t.deadline);
+                return deadline >= startDate && deadline <= endDate;
+            });
+
+            // 获取优先级偏好
+            const pref = DataStore.getDispatcherPreference();
+            const typeNames = { study: '学习', work: '工作', life: '生活', other: '其他' };
+
+            // 按重要性和难度排序，优先类型任务置顶
+            const priorityMap = { high: 3, medium: 2, low: 1 };
+            const difficultyMap = { hard: 3, normal: 2, easy: 1 };
+
+            filteredTasks.sort((a, b) => {
+                // 如果有优先级偏好，优先类型的任务置顶
+                if (pref && pref.type) {
+                    if (pref.type === 'hard') {
+                        if (a.difficulty === 'hard' && b.difficulty !== 'hard') return -1;
+                        if (b.difficulty === 'hard' && a.difficulty !== 'hard') return 1;
+                    } else {
+                        if (a.type === pref.type && b.type !== pref.type) return -1;
+                        if (b.type === pref.type && a.type !== pref.type) return 1;
+                    }
+                }
+
+                const priorityDiff = priorityMap[b.importance] - priorityMap[a.importance];
+                if (priorityDiff !== 0) return priorityDiff;
+                return difficultyMap[b.difficulty] - difficultyMap[a.difficulty];
+            });
+
+            const container = document.getElementById('dispatcher-tasks');
+            const typeClasses = { study: 'tag-study', work: 'tag-work', life: 'tag-life', other: 'tag-other' };
+
+            if (filteredTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✨</div>
+                        <div class="empty-state-text">这个时间范围内没有待办任务</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 获取步骤状态和折叠状态
+            const subtaskStates = DataStore.getSubtaskStates();
+            const expandedState = DataStore.getTaskExpandedState();
+
+            // 生成任务卡片和行动建议
+            let taskCards = filteredTasks.map(task => {
+                const needBreakdown = task.difficulty === 'hard' || task.hours > 3;
+                let subtasks = [];
+
+                if (needBreakdown) {
+                    if (task.difficulty === 'hard') {
+                        subtasks = TextLibrary.subtaskTemplates.hard;
+                    } else {
+                        subtasks = TextLibrary.subtaskTemplates.longHours;
+                    }
+                }
+
+                const microSteps = task.refinedMicroSteps || [];
+                const hasMicroSteps = microSteps.length > 0;
+
+                // 获取该任务的步骤状态
+                const taskState = subtaskStates[task.id] || { subtasks: [], microSteps: [] };
+
+                // 计算步骤完成进度
+                const allSteps = [...subtasks, ...microSteps];
+                const completedCount = allSteps.filter((_, i) =>
+                    i < subtasks.length ? taskState.subtasks[i] : taskState.microSteps[i - subtasks.length]
+                ).length;
+                const totalSteps = allSteps.length;
+                const progressPercent = totalSteps > 0 ? Math.round((completedCount / totalSteps) * 100) : 0;
+
+                // 检查是否应该折叠
+                const shouldExpand = expandedState[task.id] !== false; // 默认展开
+                const isCollapsed = !shouldExpand && totalSteps > 0;
+
+                // 生成步骤清单HTML
+                let subtasksHtml = '';
+                if (subtasks.length > 0) {
+                    subtasksHtml = subtasks.map((st, i) => {
+                        const isCompleted = taskState.subtasks[i] || false;
+                        return `
+                            <div class="subtask-item ${isCompleted ? 'completed' : ''}" data-task-id="${task.id}" data-type="subtask" data-index="${i}">
+                                <div class="subtask-checkbox ${isCompleted ? 'checked' : ''}" onclick="App.toggleSubtask(${task.id}, 'subtask', ${i})"></div>
+                                <span class="subtask-text">${st}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                let microStepsHtml = '';
+                if (hasMicroSteps) {
+                    microStepsHtml = microSteps.map((ms, i) => {
+                        const isCompleted = taskState.microSteps[i] || false;
+                        return `
+                            <div class="subtask-item ${isCompleted ? 'completed' : ''}" data-task-id="${task.id}" data-type="micro" data-index="${i}">
+                                <div class="subtask-checkbox ${isCompleted ? 'checked' : ''}" onclick="App.toggleSubtask(${task.id}, 'micro', ${i})"></div>
+                                <span class="subtask-text">${ms.step}<span class="micro-step-label">${ms.micro}</span></span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                const hasSteps = subtasks.length > 0 || hasMicroSteps;
+
+                return `
+                    <div class="task-card ${task.difficulty === 'hard' ? 'hard' : ''} ${isCollapsed ? 'collapsed' : ''} fade-in" data-task-id="${task.id}">
+                        <div class="task-card-header-row">
+                            <div class="task-card-title" style="cursor: pointer;" onclick="App.toggleTaskExpand(${task.id})">${task.name}</div>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="tag ${typeClasses[task.type]}">${typeNames[task.type]}</span>
+                                ${hasSteps ? `
+                                    <span class="task-expand-icon ${!isCollapsed ? 'expanded' : ''}" onclick="App.toggleTaskExpand(${task.id})">▼</span>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="task-card-meta">
+                            截止：${task.deadline} · 预估耗时：${task.hours}h ·
+                            ${task.difficulty === 'hard' ? '⚠️ 困难任务' : ''}
+                            ${task.hours > 3 ? '⏰ 长时任务' : ''}
+                            ${hasMicroSteps ? '<span style="color:var(--accent-orange)">🔶 已重新拆解</span>' : ''}
+                        </div>
+                        ${hasSteps ? `
+                            <div class="subtasks-container">
+                                ${subtasksHtml}
+                                ${microStepsHtml}
+                                <div class="task-progress">
+                                    <div class="task-progress-fill" style="width: ${progressPercent}%"></div>
+                                </div>
+                                <div class="task-progress-text">${completedCount}/${totalSteps} 步骤已完成</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // 生成行动建议
+            const hardTasks = filteredTasks.filter(t => t.difficulty === 'hard' || t.hours > 3);
+            const easyTasks = filteredTasks.filter(t => t.difficulty === 'easy' && t.hours <= 1);
+
+            let suggestion = '';
+            if (pref && pref.type) {
+                const prefTypeName = pref.type === 'hard' ? '困难任务' : typeNames[pref.type] || '任务';
+                suggestion = `复盘官建议优先处理${prefTypeName}。${pref.reason || ''}`;
+            } else if (hardTasks.length > 0 && easyTasks.length > 0) {
+                suggestion = '建议先快速完成1-2个简单任务热身，然后集中精力攻克困难任务。困难任务记得使用调度员提供的拆解步骤，一步步来。';
+            } else if (hardTasks.length > 0) {
+                suggestion = '今天有几个挑战性任务。记住，困难任务最怕的就是拖延——现在就开始，从第一步做起！';
+            } else {
+                suggestion = '今天的任务相对轻松，适合保持节奏。试试给自己计时，提高效率的同时也能获得成就感。';
+            }
+
+            container.innerHTML = taskCards + `
+                <div class="action-suggestion">
+                    <h4>💡 行动建议</h4>
+                    <p>${suggestion}</p>
+                </div>
+                <div class="micro-step-boost" id="micro-step-boost"></div>
+            `;
+        },
+
+        // 切换任务折叠/展开状态
+        toggleTaskExpand(taskId) {
+            const expandedState = DataStore.getTaskExpandedState();
+            const currentState = expandedState[taskId];
+
+            // 切换状态：如果从未设置（undefined）则展开，如果有值则取反
+            expandedState[taskId] = currentState === undefined ? false : !currentState;
+            DataStore.saveTaskExpandedState(expandedState);
+
+            // 重新渲染
+            this.renderDispatcherTasks();
+        },
+
+        // 切换单个步骤的完成状态
+        toggleSubtask(taskId, type, index) {
+            const tasks = DataStore.getTasks();
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            // 更新步骤状态
+            const subtaskStates = DataStore.getSubtaskStates();
+            if (!subtaskStates[taskId]) {
+                subtaskStates[taskId] = { subtasks: [], microSteps: [] };
+            }
+
+            const stateArray = type === 'subtask' ? subtaskStates[taskId].subtasks : subtaskStates[taskId].microSteps;
+            stateArray[index] = !stateArray[index];
+            DataStore.saveSubtaskStates(subtaskStates);
+
+            // 检查是否所有步骤都已完成
+            const allSubtasks = subtaskStates[taskId].subtasks;
+            const allMicroSteps = subtaskStates[taskId].microSteps;
+
+            const subtasks = TextLibrary.subtaskTemplates[task.difficulty === 'hard' ? 'hard' : 'longHours'];
+            const microSteps = task.refinedMicroSteps || [];
+
+            const totalSteps = subtasks.length + microSteps.length;
+            const completedSteps = allSubtasks.filter(Boolean).length + allMicroSteps.filter(Boolean).length;
+
+            // 显示小步骤鼓励语
+            if (stateArray[index]) {
+                this.showMicroStepBoost(task.name, subtasks[index] || microSteps[index]?.step || '这一步');
+            }
+
+            // 如果所有步骤都完成了，自动标记任务完成
+            if (completedSteps === totalSteps && totalSteps > 0) {
+                setTimeout(() => {
+                    this.completeTaskViaSubsteps(taskId);
+                }, 500);
+            }
+
+            // 重新渲染
+            this.renderDispatcherTasks();
+        },
+
+        // 显示小步骤完成的即时鼓励语
+        showMicroStepBoost(taskName, stepText) {
+            const boost = document.getElementById('micro-step-boost');
+            if (!boost) return;
+
+            const templates = TextLibrary.microStepBoost;
+            const template = templates[Math.floor(Math.random() * templates.length)];
+
+            // 替换步骤名
+            let text = template.text.replace('这一步', `「${stepText}」`);
+
+            boost.innerHTML = `<span style="margin-right:6px;">${template.icon}</span>${text}`;
+            boost.classList.add('show');
+
+            setTimeout(() => {
+                boost.classList.remove('show');
+            }, 3000);
+        },
+
+        // 通过完成拆解步骤来完成任务
+        completeTaskViaSubsteps(taskId) {
+            let tasks = DataStore.getTasks();
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = true;
+                task.completedAt = new Date().toISOString();
+                DataStore.saveTasks(tasks);
+
+                // 保存到完成历史
+                const completed = DataStore.getCompletedTasks();
+                completed.push({
+                    taskId: taskId,
+                    name: task.name,
+                    type: task.type,
+                    hours: task.hours,
+                    difficulty: task.difficulty,
+                    completedAt: task.completedAt
+                });
+                DataStore.saveCompletedTasks(completed);
+
+                // 检查是否是今日首次完成
+                const today = new Date().toDateString();
+                const todayFirst = completed.filter(t => new Date(t.completedAt).toDateString() === today);
+                if (todayFirst.length === 1) {
+                    this.todayFirstCompleted = true;
+                    this.hideDispatcherBadge();
+                }
+
+                // 显示庆祝语
+                this.showCelebration();
+
+                // 检测并显示成就激励
+                setTimeout(() => {
+                    this.checkAndShowAchievementBoost(task, completed);
+                }, 3500);
+
+                // 清除该任务的步骤状态
+                const subtaskStates = DataStore.getSubtaskStates();
+                delete subtaskStates[taskId];
+                DataStore.saveSubtaskStates(subtaskStates);
+
+                // 重新渲染
+                this.renderTaskList();
+                this.renderDispatcherTasks();
+            }
+        },
+
+        // ============================================
+        // 陪伴者 - 情绪与聊天
+        // ============================================
+        handleEmotion(emotion) {
+            // 获取按钮信息
+            const btn = document.querySelector(`.emotion-btn[data-emotion="${emotion}"]`);
+            const icon = btn ? btn.dataset.icon : '😫';
+            const name = btn ? btn.dataset.name : emotion;
+
+            // 显示确认弹窗
+            const overlay = document.getElementById('emotion-confirm-overlay');
+            const confirmIcon = document.getElementById('emotion-confirm-icon');
+            const confirmText = document.getElementById('emotion-confirm-text');
+
+            confirmIcon.textContent = icon;
+            confirmText.textContent = `确认此刻的心情是『${name}』吗？`;
+
+            // 保存当前选择的情绪（用于确认时使用）
+            this._pendingEmotion = emotion;
+            this._pendingIcon = icon;
+            this._pendingName = name;
+
+            // 显示弹窗
+            overlay.classList.add('show');
+        },
+
+        // 确认情绪记录
+        confirmEmotionRecord() {
+            const emotion = this._pendingEmotion;
+            const icon = this._pendingIcon;
+            const name = this._pendingName;
+
+            // 关闭确认弹窗
+            const overlay = document.getElementById('emotion-confirm-overlay');
+            overlay.classList.remove('show');
+
+            // 更新按钮状态
+            document.querySelectorAll('.emotion-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.emotion === emotion) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // 显示共情回应
+            const responses = TextLibrary.emotionResponses[emotion];
+            const response = responses[Math.floor(Math.random() * responses.length)];
+            const emotionResponse = document.getElementById('emotion-response');
+            emotionResponse.textContent = response;
+            emotionResponse.classList.add('show');
+
+            // 记录心态日志
+            const moodLog = DataStore.getMoodLog();
+            moodLog.unshift({
+                timestamp: new Date().toISOString(),
+                emotion: emotion,
+                source: 'emotion'
+            });
+            DataStore.saveMoodLog(moodLog);
+
+            // 协作联动：记录每日首次情绪
+            this.recordFirstEmotion(emotion);
+
+            // 3秒后移除按钮高亮
+            setTimeout(() => {
+                document.querySelectorAll('.emotion-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+            }, 3000);
+        },
+
+        // 取消情绪记录
+        cancelEmotionRecord() {
+            const overlay = document.getElementById('emotion-confirm-overlay');
+            overlay.classList.remove('show');
+            this._pendingEmotion = null;
+            this._pendingIcon = null;
+            this._pendingName = null;
+        },
+
+        // 记录每日首次情绪（协作联动用）
+        recordFirstEmotion(emotion) {
+            const today = new Date().toDateString();
+            const firstLog = DataStore.getFirstEmotionLog();
+            const stuckState = DataStore.getStuckCount();
+
+            // 检查今天是否已记录过首次情绪
+            const todayEntry = firstLog.find(entry => entry.date === today);
+
+            if (!todayEntry) {
+                // 今日首次记录
+                firstLog.unshift({
+                    date: today,
+                    emotion: emotion,
+                    timestamp: new Date().toISOString()
+                });
+                DataStore.saveFirstEmotionLog(firstLog);
+
+                // 检查是否是"卡住了"
+                if (emotion === 'stuck') {
+                    // 更新连续卡住计数
+                    if (stuckState.lastDate) {
+                        const lastDate = new Date(stuckState.lastDate);
+                        const todayDate = new Date(today);
+                        const diffDays = Math.floor((todayDate - lastDate) / (1000 * 60 * 60 * 24));
+
+                        if (diffDays === 1) {
+                            // 连续第二天
+                            stuckState.count++;
+                        } else if (diffDays > 1) {
+                            // 中间断开了，重置计数
+                            stuckState.count = 1;
+                        }
+                    } else {
+                        // 第一天
+                        stuckState.count = 1;
+                    }
+                    stuckState.lastDate = today;
+                    stuckState.proposalShown = false;
+                    DataStore.saveStuckCount(stuckState);
+
+                    // 检查是否需要显示特殊提议
+                    this.checkAndShowStuckProposal();
+                }
+            }
+        },
+
+        sendChat() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // 添加用户消息到历史
+            this.chatHistory.push({ role: 'user', text: message });
+            if (this.chatHistory.length > 6) {
+                this.chatHistory.shift();
+            }
+
+            // 生成回复
+            let response = this.getChatResponse(message);
+
+            // 更新上下文
+            this.lastUserMessage = message;
+            this.lastBotMessage = response;
+
+            // 添加陪伴者消息到历史
+            this.chatHistory.push({ role: 'bot', text: response });
+            if (this.chatHistory.length > 6) {
+                this.chatHistory.shift();
+            }
+
+            // 渲染聊天历史
+            this.renderChatHistory();
+
+            // 记录到心态日志
+            const moodLog = DataStore.getMoodLog();
+            moodLog.unshift({
+                timestamp: new Date().toISOString(),
+                emotion: 'chat',
+                source: 'chat',
+                message: message
+            });
+            DataStore.saveMoodLog(moodLog);
+
+            input.value = '';
+        },
+
+        getChatResponse(message) {
+            const rules = TextLibrary.chatRules;
+            const lowerMsg = message.toLowerCase();
+
+            // 首先检查上下文关联
+            if (this.lastUserMessage) {
+                const lastLowerMsg = this.lastUserMessage.toLowerCase();
+
+                // 检测上一轮提到的关键词
+                for (const [contextKey, contextRule] of Object.entries(rules.contextAware)) {
+                    // 检查上一轮是否提到了这个关键词
+                    if (lastLowerMsg.includes(contextKey)) {
+                        // 检查当前消息是否匹配延续性表达
+                        for (const trigger of contextRule.triggers) {
+                            if (lowerMsg.includes(trigger)) {
+                                return contextRule.responses[Math.floor(Math.random() * contextRule.responses.length)];
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 回退到关键词匹配
+            for (const [keyword, responses] of Object.entries(rules.responses)) {
+                if (lowerMsg.includes(keyword)) {
+                    return responses[Math.floor(Math.random() * responses.length)];
+                }
+            }
+
+            return rules.defaultResponses[Math.floor(Math.random() * rules.defaultResponses.length)];
+        },
+
+        // ============================================
+        // 复盘官 - 数据分析
+        // ============================================
+        renderReviewerData() {
+            const days = parseInt(document.getElementById('reviewer-range').value);
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - days);
+
+            // 获取数据
+            const completedTasks = DataStore.getCompletedTasks().filter(t => {
+                return new Date(t.completedAt) >= startDate;
+            });
+
+            const moodLog = DataStore.getMoodLog().filter(m => {
+                return new Date(m.timestamp) >= startDate;
+            });
+
+            // 计算统计数据
+            const totalCompleted = completedTasks.length;
+            const onTimeCount = completedTasks.filter(t => {
+                const tasks = DataStore.getTasks();
+                const originalTask = tasks.find(task => task.id === t.taskId);
+                if (!originalTask) return true;
+                return new Date(t.completedAt) <= new Date(originalTask.deadline);
+            }).length;
+            const onTimeRate = totalCompleted > 0 ? Math.round((onTimeCount / totalCompleted) * 100) : 0;
+
+            // 计算各类耗时
+            const timeByType = { study: 0, work: 0, life: 0, other: 0 };
+            completedTasks.forEach(t => {
+                if (timeByType.hasOwnProperty(t.type)) {
+                    timeByType[t.type] += t.hours;
+                }
+            });
+
+            // 渲染统计卡片
+            const typeNames = { study: '学习', work: '工作', life: '生活', other: '其他' };
+            document.getElementById('review-stats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${totalCompleted}</div>
+                    <div class="stat-label">完成任务</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-value">${onTimeRate}%</div>
+                    <div class="stat-label">按时完成率</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-value">${completedTasks.reduce((sum, t) => sum + t.hours, 0).toFixed(1)}h</div>
+                    <div class="stat-label">总耗时</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-value">${moodLog.length}</div>
+                    <div class="stat-label">情绪记录</div>
+                </div>
+            `;
+
+            // 渲染情绪趋势
+            const emotionCounts = { stuck: 0, flat: 0, stable: 0, motivated: 0 };
+            moodLog.forEach(m => {
+                if (emotionCounts.hasOwnProperty(m.emotion)) {
+                    emotionCounts[m.emotion]++;
+                }
+            });
+
+            const emotionColors = {
+                stuck: '#b85450',
+                flat: '#8a8a8a',
+                stable: '#5a9a6e',
+                motivated: '#4a6fa5'
+            };
+
+            const emotionLabels = {
+                stuck: '😫 卡住',
+                flat: '😐 平淡',
+                stable: '😌 稳定',
+                motivated: '💪 有干劲'
+            };
+
+            const totalEmotions = Object.values(emotionCounts).reduce((a, b) => a + b, 0) || 1;
+
+            document.getElementById('emotion-trend').innerHTML = `
+                <div class="emotion-trend-title">情绪变化趋势（${days}天内）</div>
+                ${Object.entries(emotionCounts).map(([emotion, count]) => {
+                    const percentage = Math.round((count / totalEmotions) * 100);
+                    return `
+                        <div class="emotion-bar">
+                            <div class="emotion-bar-label">${emotionLabels[emotion]}</div>
+                            <div class="emotion-bar-track">
+                                <div class="emotion-bar-fill" style="width: ${percentage}%; background: ${emotionColors[emotion]}"></div>
+                            </div>
+                            <div class="emotion-bar-value">${percentage}%</div>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+
+            // 渲染饼图
+            this.renderTimeChart(timeByType);
+
+            // 生成行动建议
+            this.generateAdvice(completedTasks, timeByType, emotionCounts, totalEmotions);
+        },
+
+        renderTimeChart(timeByType) {
+            const ctx = document.getElementById('time-chart').getContext('2d');
+            const typeNames = { study: '学习', work: '工作', life: '生活', other: '其他' };
+            const colors = ['#5a9a6e', '#4a6fa5', '#c4883c', '#7d6b91'];
+
+            const data = Object.entries(timeByType).map(([type, hours]) => ({
+                label: typeNames[type],
+                value: hours,
+                color: colors[Object.keys(timeByType).indexOf(type)]
+            })).filter(d => d.value > 0);
+
+            if (this.timeChart) {
+                this.timeChart.destroy();
+            }
+
+            if (data.length === 0) {
+                this.timeChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['暂无数据'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['#e8e6e3']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+                return;
+            }
+
+            this.timeChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: data.map(d => d.label),
+                    datasets: [{
+                        data: data.map(d => d.value),
+                        backgroundColor: data.map(d => d.color)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        },
+
+        generateAdvice(completedTasks, timeByType, emotionCounts, totalEmotions) {
+            const advice = [];
+            const templates = TextLibrary.adviceTemplates;
+
+            // 分析学习时间
+            const totalTime = Object.values(timeByType).reduce((a, b) => a + b, 0);
+            if (totalTime > 0) {
+                const studyRatio = timeByType.study / totalTime;
+                if (studyRatio > 0.6) {
+                    advice.push(templates.highStudyTime);
+                }
+            }
+
+            // 分析工作时间
+            if (totalTime > 0) {
+                const workRatio = timeByType.work / totalTime;
+                if (workRatio > 0.5) {
+                    advice.push(templates.highWorkTime);
+                }
+            }
+
+            // 分析情绪
+            if (totalEmotions > 0) {
+                const stuckRatio = emotionCounts.stuck / totalEmotions;
+                if (stuckRatio > 0.3) {
+                    advice.push(templates.highStuck);
+                }
+
+                const stableRatio = emotionCounts.stable / totalEmotions;
+                if (stableRatio > 0.4) {
+                    advice.push(templates.balancedLife);
+                }
+            }
+
+            // 分析完成任务
+            if (completedTasks.length > 0) {
+                const hardTasks = completedTasks.filter(t => t.difficulty === 'hard');
+                if (hardTasks.length >= 2) {
+                    advice.push(templates.highHardTasks);
+                }
+            }
+
+            // 如果没有建议，生成默认建议
+            if (advice.length === 0) {
+                advice.push('继续保持这个节奏。定期复盘能帮助你更好地规划未来。');
+            }
+
+            document.getElementById('advice-text').textContent = advice.join(' ');
+
+            // 生成并显示复盘官→调度员建议
+            this.generateReviewerSuggestion(completedTasks, timeByType, totalTime);
+        },
+
+        // 生成复盘官→调度员的建议
+        generateReviewerSuggestion(completedTasks, timeByType, totalTime) {
+            const suggestionEl = document.getElementById('reviewer-suggestion');
+            const contentEl = document.getElementById('reviewer-suggestion-content');
+            const btn = document.getElementById('adopt-suggestion-btn');
+
+            // 获取未完成的任务
+            const tasks = DataStore.getTasks();
+            const pendingTasks = tasks.filter(t => !t.completed);
+
+            // 分析哪种类型需要优先处理
+            let suggestType = null;
+            let suggestText = '';
+            let reason = '';
+
+            const typeCount = { study: 0, work: 0, life: 0, other: 0 };
+            pendingTasks.forEach(t => {
+                if (typeCount.hasOwnProperty(t.type)) {
+                    typeCount[t.type]++;
+                }
+            });
+
+            // 找出积压最多的类型
+            const maxType = Object.entries(typeCount).reduce((max, [type, count]) => {
+                return count > max.count ? { type, count } : max;
+            }, { type: null, count: 0 });
+
+            if (maxType.type && maxType.count > 0) {
+                suggestType = maxType.type;
+            }
+
+            // 如果完成的任务太少，可能是效率问题
+            if (completedTasks.length < 3 && pendingTasks.length > 5) {
+                // 任务多但完成少，建议优先处理积压
+                if (typeCount.study > 0) suggestType = 'study';
+                else if (typeCount.work > 0) suggestType = 'work';
+                else if (typeCount.life > 0) suggestType = 'life';
+            }
+
+            // 生成建议文本
+            if (suggestType) {
+                const typeNames = { study: '学习类', work: '工作类', life: '生活类' };
+                const templates = TextLibrary.reviewerToDispatcher[suggestType];
+                if (templates && templates.length > 0) {
+                    const template = templates[Math.floor(Math.random() * templates.length)];
+                    suggestText = template.suggest;
+                    reason = template.reason;
+                } else {
+                    suggestText = `复盘官建议：优先处理积压的【${typeNames[suggestType]}】任务`;
+                    reason = `当前有${maxType.count}个未完成的${typeNames[suggestType]}任务`;
+                }
+            } else {
+                // 默认建议
+                const templates = TextLibrary.reviewerToDispatcher.hard;
+                const template = templates[Math.floor(Math.random() * templates.length)];
+                suggestText = template.suggest;
+                reason = template.reason;
+            }
+
+            // 保存建议到偏好存储（供采纳按钮使用）
+            const pref = {
+                type: suggestType || 'hard',
+                text: suggestText,
+                reason: reason
+            };
+            DataStore.saveDispatcherPreference(pref);
+
+            // 显示建议区域
+            contentEl.innerHTML = `<span class="reviewer-suggestion-type">${typeNames[suggestType] || '困难'}</span>${suggestText}`;
+            suggestionEl.classList.add('show');
+
+            // 重置采纳按钮状态
+            btn.textContent = '采纳';
+            btn.dataset.adopted = 'false';
+            btn.disabled = false;
+            btn.style.background = '';
+        }
+    };
+
+    // 启动应用
+    document.addEventListener('DOMContentLoaded', () => {
+        App.init();
+    });
+    </script>
+    <!-- 页脚 -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <span>设计者：</span>
+            <a href="mailto:3359230738@qq.com">3359230738@qq.com</a>
+        </div>
+    </footer>
+
+    <style>
+        .site-footer {
+            text-align: center;
+            padding: 24px;
+            margin-top: 48px;
+            border-top: 1px solid var(--border-light);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .site-footer a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        .site-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</body>
+</html>
